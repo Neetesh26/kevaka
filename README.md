@@ -30,14 +30,7 @@ docker-compose up --build
 Application URLs:
 - Frontend: http://localhost:3000
 - Backend: http://localhost:4000
-- API Docs: http://localhost:4000/docs
 
-Demo Credentials
-- Email: demo@kuvaka.io
-- Password: demo123
-
-API Documentation
-- Swagger UI available at `http://localhost:4000/docs`
 
 Known Limitations
 - Correlation analytics are based on recent history and can be expanded with longer windows.
