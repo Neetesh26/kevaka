@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:7
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: crypto_platform
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - '27017:27017'
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      - DATABASE_URL=mongodb://root:password@mongo:27017/crypto_platform?authSource=admin
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=supersecret
+      - COINGECKO_API_URL=https://api.coingecko.com/api/v3
+      - PORT=4000
+    ports:
+      - '4000:4000'
+    depends_on:
+      - mongo
+      - redis
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    environment:
+      - DATABASE_URL=mongodb://root:password@mongo:27017/crypto_platform?authSource=admin
+      - REDIS_URL=redis://redis:6379
+      - COINGECKO_API_URL=https://api.coingecko.com/api/v3
+      - JWT_SECRET=supersecret
+    depends_on:
+      - mongo
+      - redis
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      - VITE_API_URL=http://localhost:4000
+    ports:
+      - '3000:3000'
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
